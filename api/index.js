@@ -1,5 +1,5 @@
 // api/index.js
-// DEFINITIVE VERCEL BUILD v5.0.0
+// MADE2SEED STREAM-ONLY PROVIDER v6.0.0
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -14,21 +14,7 @@ export default async function handler(req, res) {
   try {
     if (path.includes('manifest.json')) return res.json(getManifest());
 
-    if (path.includes('/catalog/')) {
-      const parts = path.split('/catalog/')[1].split('/');
-      const type = parts[0];
-      let id = parts[1].replace('.json', '');
-      let extraStr = parts.length > 2 ? parts.slice(2).join('/').replace('.json', '') : null;
-      return res.json(await getCatalog(type, id, extraStr));
-    }
-
-    if (path.includes('/meta/')) {
-      const parts = path.split('/meta/')[1].split('/');
-      const type = parts[0];
-      let id = parts[1].replace('.json', '');
-      return res.json(await getMeta(type, id));
-    }
-
+    // Stream-Only Router
     if (path.includes('/stream/')) {
       const parts = path.split('/stream/')[1].split('/');
       const type = parts[0];
@@ -36,13 +22,13 @@ export default async function handler(req, res) {
       return res.json(await getStreams(type, id));
     }
 
-    return landingPage(req, res, rawUrl);
+    return landingPage(req, res);
   } catch (err) {
-    return res.status(500).json({ error: err.message, url: rawUrl });
+    return res.status(500).json({ error: err.message });
   }
 }
 
-function landingPage(req, res, rawUrl) {
+function landingPage(req, res) {
   const host = req.headers.host || 'your-app.vercel.app';
   const origin = `https://${host}`;
   const manifestUrl = `${origin}/manifest.json`;
@@ -51,11 +37,11 @@ function landingPage(req, res, rawUrl) {
   res.setHeader('Content-Type', 'text/html');
   res.status(200).send(`
     <!DOCTYPE html>
-    <html><head><title>Made2Seed Stremio Addon</title>
+    <html><head><title>Made2Seed Stream Provider</title>
     <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}</style>
     </head><body>
-      <h1>🎬 Made2Seed Addon (Final Vercel Build v5.0)</h1>
-      <p>Full catalogs, networks, and bulletproof stream extractor active.</p>
+      <h1>🎬 Made2Seed Stream Provider (v6.0)</h1>
+      <p>This addon provides streams for your existing catalog addons (like Torrentio).</p>
       <a href="${stremioInstallUrl}" style="display:inline-block;padding:15px 40px;background:#4CAF50;color:white;text-decoration:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px;">Install in Stremio</a>
     </body></html>
   `);
@@ -63,35 +49,14 @@ function landingPage(req, res, rawUrl) {
 
 function getManifest() {
   return {
-    id: 'community.made2seed.vercel',
-    version: '5.0.0', // Version bumped to force Stremio to clear its cache!
-    name: 'Made2Seed',
-    description: 'Complete Made2Seed experience with full filters, networks, and bulletproof streams.',
-    resources: ['catalog', 'meta', 'stream'],
+    id: 'community.made2seed.streams',
+    version: '6.0.0',
+    name: 'Made2Seed Streams',
+    description: 'Provides high-quality streams from Made2Seed for your existing catalog addons.',
+    resources: ['stream'], // Stream ONLY!
     types: ['movie', 'series'],
-    catalogs: [
-      { type: 'movie', id: 'm2s_movies', name: 'All Movies', extra: [{ name: 'search' }, { name: 'genre', options: ["Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Bollywood", "Anime"] }, { name: 'country', options: ["United States", "United Kingdom", "Canada", "France", "Germany", "Japan", "South Korea", "India", "Spain", "Italy", "Australia", "Brazil", "Mexico", "China", "Turkey", "Poland"] }, { name: 'language', options: ["en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "hi", "ta", "te", "zh", "ar", "tr", "pl"] }, { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] }, { name: 'order_by', options: ['rating', 'downloads', 'latest'] }] },
-      { type: 'movie', id: 'm2s_trending_movies', name: 'Trending Movies' },
-      { type: 'movie', id: 'm2s_new_releases', name: 'New Releases' },
-      { type: 'movie', id: 'm2s_in_cinemas', name: 'In Cinemas' },
-      { type: 'movie', id: 'm2s_now_in_4k', name: 'Now in 4K' },
-      { type: 'movie', id: 'm2s_just_added', name: 'Just Added' },
-      { type: 'series', id: 'm2s_series', name: 'All Series', extra: [{ name: 'search' }, { name: 'genre', options: ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Anime", "Asian TV"] }, { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] }, { name: 'order_by', options: ['rating', 'downloads', 'latest'] }] },
-      { type: 'series', id: 'm2s_trending_series', name: 'Trending Series' },
-      { type: 'series', id: 'm2s_aired_this_week', name: 'Aired This Week' },
-      { type: 'series', id: 'm2s_netflix', name: 'Netflix' },
-      { type: 'series', id: 'm2s_prime', name: 'Prime Video' },
-      { type: 'series', id: 'm2s_disney', name: 'Disney+' },
-      { type: 'series', id: 'm2s_apple', name: 'Apple TV+' },
-      { type: 'series', id: 'm2s_hbo', name: 'HBO' },
-      { type: 'series', id: 'm2s_max', name: 'Max' },
-      { type: 'series', id: 'm2s_hulu', name: 'Hulu' },
-      { type: 'series', id: 'm2s_paramount', name: 'Paramount+' },
-      { type: 'series', id: 'm2s_peacock', name: 'Peacock' },
-      { type: 'series', id: 'm2s_bbc', name: 'BBC One' }
-    ],
-    idPrefixes: ['m2s:'],
-    behaviorHints: { adult: true, configurable: false, configurationRequired: false }
+    catalogs: [], // NO catalogs
+    idPrefixes: ['tt'] // Standard IMDB prefix used by Stremio
   };
 }
 
@@ -107,127 +72,56 @@ async function fetchHtml(urlStr) {
   return await resp.text();
 }
 
-async function getCatalog(type, id, extraStr) {
+// 1. Resolve IMDB ID to Title using free public APIs
+async function getTitleFromImdb(imdbId, type) {
   try {
-    let basePath = '';
-    const params = new URLSearchParams();
-
-    if (id === 'm2s_movies' || id === 'm2s_in_cinemas' || id === 'm2s_now_in_4k' || id === 'm2s_just_added') basePath = '/movies';
-    else if (id === 'm2s_trending_movies') basePath = '/trending/movies';
-    else if (id === 'm2s_new_releases') basePath = '/latest';
-    else if (id === 'm2s_trending_series') basePath = '/trending/series';
-    else if (id.startsWith('m2s_')) basePath = '/series';
-    else basePath = type === 'movie' ? '/movies' : '/series';
-
-    if (id === 'm2s_in_cinemas') params.set('show', 'theaters');
-    if (id === 'm2s_now_in_4k') params.set('quality', '2160p');
-    if (id === 'm2s_just_added' || id === 'm2s_aired_this_week') params.set('order_by', 'latest');
+    if (type === 'series') {
+      const resp = await fetch(`https://api.tvmaze.com/lookup/shows?imdb=${imdbId}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.name) return { title: data.name, year: data.premiered ? parseInt(data.premiered.split('-')[0]) : null };
+      }
+    }
     
-    const networkMap = { 'm2s_netflix': 'Netflix', 'm2s_prime': 'Prime Video', 'm2s_disney': 'Disney+', 'm2s_apple': 'Apple TV', 'm2s_hbo': 'HBO', 'm2s_max': 'Max', 'm2s_hulu': 'Hulu', 'm2s_paramount': 'Paramount+', 'm2s_peacock': 'Peacock', 'm2s_bbc': 'BBC One' };
-    if (networkMap[id]) params.set('network', networkMap[id]);
+    // Fallback/Primary for movies: YTS API (free, no key needed)
+    const resp = await fetch(`https://yts.mx/api/v2/list_movies.json?query_term=${imdbId}`);
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data && data.data && data.data.movies && data.data.movies.length > 0) {
+        return { title: data.data.movies[0].title, year: data.data.movies[0].year };
+      }
+    }
+  } catch (e) { /* ignore */ }
+  return null;
+}
 
-    let page = 1;
-    if (extraStr) {
-      const filters = extraStr.split('&');
-      for (const f of filters) {
-        const eqIdx = f.indexOf('=');
-        if (eqIdx > -1) {
-          const key = decodeURIComponent(f.substring(0, eqIdx));
-          const val = decodeURIComponent(f.substring(eqIdx + 1));
-          if (key === 'search') { params.set('q', val); basePath = '/search'; }
-          else if (key === 'skip') { page = Math.floor(parseInt(val) / 24) + 1; }
-          else { params.set(key, val); }
+// 2. Search Made2Seed for the Title
+async function searchMade2Seed(title) {
+  try {
+    const url = `https://made2seed.org/search?q=${encodeURIComponent(title)}`;
+    const html = await fetchHtml(url);
+    const cards = html.split('<div class="card');
+    
+    for (const card of cards) {
+      const hrefMatch = card.match(/href="([^"]*(?:movies|series)\/[^"]+)"/);
+      const titleMatch = card.match(/<h3[^>]*>([^<]+)<\/h3>/);
+      
+      if (hrefMatch && titleMatch) {
+        const foundTitle = titleMatch[1].trim().toLowerCase();
+        // Simple fuzzy match: check if the first word of the search title is in the result
+        const firstWord = title.toLowerCase().split(' ')[0];
+        if (foundTitle.includes(firstWord)) {
+          let href = hrefMatch[1];
+          if (href.startsWith('/')) href = `https://made2seed.org${href}`;
+          return href;
         }
       }
     }
-    if (page > 1) params.set('page', page.toString());
-
-    let urlStr = `https://made2seed.org${basePath}`;
-    if (params.toString()) urlStr += `?${params.toString()}`;
-    
-    const html = await fetchHtml(urlStr);
-    return { metas: parseCatalogHtml(html, type) };
-  } catch (err) {
-    return { metas: [], error: err.message }; 
-  }
+  } catch (e) { /* ignore */ }
+  return null;
 }
 
-function parseCatalogHtml(html, type) {
-  const metas = [];
-  const cards = html.split('<div class="card');
-  for (const card of cards) {
-    const hrefMatch = card.match(/href="([^"]*(?:movies|series)\/[^"]+)"/);
-    if (!hrefMatch) continue;
-    let href = hrefMatch[1];
-    if (href.startsWith('/')) href = `https://made2seed.org${href}`;
-    
-    const posterMatch = card.match(/src="([^"]+image\.tmdb\.org[^"]+)"/);
-    const poster = posterMatch ? posterMatch[1] : '';
-    const titleMatch = card.match(/<h3[^>]*>([^<]+)<\/h3>/);
-    const title = titleMatch ? titleMatch[1].trim() : '';
-    const yearMatch = card.match(/<span>(\d{4})<\/span>/);
-    const year = yearMatch ? parseInt(yearMatch[1]) : 0;
-    
-    if (href && title) {
-      const idSlug = href.split('/').pop();
-      metas.push({ id: `m2s:${idSlug}`, type: type, name: title, poster: poster, year: year });
-    }
-  }
-  return metas;
-}
-
-async function getMeta(type, id) {
-  try {
-    const slug = id.replace('m2s:', '');
-    const url = `https://made2seed.org/${type === 'movie' ? 'movies' : 'series'}/${slug}`;
-    const html = await fetchHtml(url);
-    return { meta: parseMetaHtml(html, type, slug) };
-  } catch (err) {
-    return { meta: { id: id, type: type, name: 'Failed to load details' } };
-  }
-}
-
-function parseMetaHtml(html, type, slug) {
-  const titleMatch = html.match(/<h1[^>]*>([^<]+)<\/h1>/);
-  const title = titleMatch ? titleMatch[1].trim() : 'Unknown';
-  const yearMatch = slug.match(/-(\d{4})$/);
-  const year = yearMatch ? parseInt(yearMatch[1]) : 0;
-  const posterMatch = html.match(/src="(https:\/\/image\.tmdb\.org\/t\/p\/[^"]+)"/);
-  const poster = posterMatch ? posterMatch[1] : '';
-  const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]+)"/);
-  const description = descMatch ? descMatch[1] : '';
-  
-  const genres = [...html.matchAll(/href="\?genre=[^"]*"[^>]*>([^<]+)<\/a>/g)].map(m => m[1].trim());
-  
-  const meta = { id: `m2s:${slug}`, type: type, name: title, poster: poster, year: year, description: description, genres: genres };
-  
-  if (type === 'series') {
-    meta.videos = [...html.matchAll(/data-e="(\d+)"\s+data-s="(\d+)"\s+data-watch-label="S\d+E\d+\s*·\s*([^"]+)"/g)]
-      .map(m => ({ id: `m2s:${slug}:${m[2]}:${m[1]}`, title: m[3].trim(), season: parseInt(m[2]), episode: parseInt(m[1]) }));
-  }
-  return meta;
-}
-
-async function getStreams(type, id) {
-  try {
-    const parts = id.split(':');
-    const slug = parts[1];
-    const season = parts.length > 2 ? parseInt(parts[2]) : null;
-    const episode = parts.length > 3 ? parseInt(parts[3]) : null;
-    const url = `https://made2seed.org/${type === 'movie' ? 'movies' : 'series'}/${slug}`;
-    
-    const html = await fetchHtml(url);
-    const streams = parseStreamsHtml(html, type, season, episode);
-    
-    if (streams.length === 0) {
-      return { streams: [], debug: "0 streams found. HTML length: " + html.length + ". Contains magnet: " + html.includes('magnet:') };
-    }
-    return { streams };
-  } catch (err) {
-    return { streams: [], debug: err.message };
-  }
-}
-
+// 3. Extract Streams from the Page
 function parseStreamsHtml(html, type, season, episode) {
   const streams = [];
   const magnetRegex = /(magnet:\?xt=urn:btih:[A-Fa-f0-9]{40}[^"'\s<>\\]*)/g;
@@ -235,7 +129,6 @@ function parseStreamsHtml(html, type, season, episode) {
   let match;
   while ((match = magnetRegex.exec(html)) !== null) {
     let magnetUri = match[1].replace(/&amp;/g, '&').replace(/\\u0026/g, '&');
-    
     const dnMatch = magnetUri.match(/dn=([^&]+)/);
     let dn = '';
     try { dn = dnMatch ? decodeURIComponent(dnMatch[1].replace(/\+/g, ' ')) : ''; } catch(e) { dn = dnMatch ? dnMatch[1] : ''; }
@@ -259,6 +152,7 @@ function parseStreamsHtml(html, type, season, episode) {
     }
   }
   
+  // Remove duplicates
   const uniqueStreams = [];
   const seenHashes = new Set();
   for (const s of streams) {
@@ -267,6 +161,32 @@ function parseStreamsHtml(html, type, season, episode) {
       uniqueStreams.push(s);
     }
   }
-  
   return uniqueStreams;
+}
+
+// Main Stream Handler
+async function getStreams(type, id) {
+  try {
+    // Parse Stremio ID: tt1234567 or tt1234567:1:1
+    const parts = id.split(':');
+    const imdbId = parts[0];
+    const season = parts.length > 1 ? parseInt(parts[1]) : null;
+    const episode = parts.length > 2 ? parseInt(parts[2]) : null;
+    
+    // Step 1: Get Title from IMDB ID
+    const info = await getTitleFromImdb(imdbId, type);
+    if (!info || !info.title) return { streams: [] };
+    
+    // Step 2: Search Made2Seed for the Title
+    const detailUrl = await searchMade2Seed(info.title);
+    if (!detailUrl) return { streams: [] };
+    
+    // Step 3: Fetch the page and extract magnets
+    const html = await fetchHtml(detailUrl);
+    const streams = parseStreamsHtml(html, type, season, episode);
+    
+    return { streams };
+  } catch (err) {
+    return { streams: [] };
+  }
 }
