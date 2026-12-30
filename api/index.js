@@ -50,11 +50,11 @@ function landingPage(req, res, rawUrl) {
   res.setHeader('Content-Type', 'text/html');
   res.status(200).send(`
     <!DOCTYPE html>
-    <html><head><title>Made2Seed Stremio Addon v3.0</title>
-    <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}.url{background:#333;padding:15px;border-radius:8px;display:inline-block;margin-top:20px;text-align:left;}</style>
+    <html><head><title>Made2Seed Stremio Addon</title>
+    <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}</style>
     </head><body>
-      <h1>🎬 Made2Seed Addon (v3.0.0 - Full Experience)</h1>
-      <p>All sections, networks, and filters are now active!</p>
+      <h1>🎬 Made2Seed Addon (Stream X-Ray Edition)</h1>
+      <p>Catalog is working! Bulletproof stream extractor installed.</p>
       <a href="${stremioInstallUrl}" style="display:inline-block;padding:15px 40px;background:#4CAF50;color:white;text-decoration:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px;">Install in Stremio</a>
     </body></html>
   `);
@@ -63,44 +63,21 @@ function landingPage(req, res, rawUrl) {
 function getManifest() {
   return {
     id: 'community.made2seed.vercel',
-    version: '3.0.0',
+    version: '4.0.0',
     name: 'Made2Seed',
-    description: 'Complete Made2Seed experience with all sections, networks, and full filters.',
+    description: 'Complete Made2Seed experience with full filters and bulletproof streams.',
     resources: ['catalog', 'meta', 'stream'],
     types: ['movie', 'series'],
     catalogs: [
-      // --- MOVIE CATALOGS ---
-      { 
-        type: 'movie', id: 'm2s_movies', name: 'All Movies', 
-        extra: [
-          { name: 'search' }, 
-          { name: 'genre', options: ["Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Bollywood", "Anime"] },
-          { name: 'country', options: ["United States", "United Kingdom", "Canada", "France", "Germany", "Japan", "South Korea", "India", "Spain", "Italy", "Australia", "Brazil", "Mexico", "China", "Turkey", "Poland"] },
-          { name: 'language', options: ["en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "hi", "ta", "te", "zh", "ar", "tr", "pl"] },
-          { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] },
-          { name: 'order_by', options: ['rating', 'downloads', 'latest'] }
-        ]
-      },
+      { type: 'movie', id: 'm2s_movies', name: 'All Movies', extra: [{ name: 'search' }, { name: 'genre', options: ["Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Bollywood", "Anime"] }, { name: 'country', options: ["United States", "United Kingdom", "Canada", "France", "Germany", "Japan", "South Korea", "India", "Spain", "Italy", "Australia", "Brazil", "Mexico", "China", "Turkey", "Poland"] }, { name: 'language', options: ["en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "hi", "ta", "te", "zh", "ar", "tr", "pl"] }, { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] }, { name: 'order_by', options: ['rating', 'downloads', 'latest'] }] },
       { type: 'movie', id: 'm2s_trending_movies', name: 'Trending Movies' },
       { type: 'movie', id: 'm2s_new_releases', name: 'New Releases' },
       { type: 'movie', id: 'm2s_in_cinemas', name: 'In Cinemas' },
       { type: 'movie', id: 'm2s_now_in_4k', name: 'Now in 4K' },
       { type: 'movie', id: 'm2s_just_added', name: 'Just Added' },
-
-      // --- SERIES CATALOGS ---
-      { 
-        type: 'series', id: 'm2s_series', name: 'All Series', 
-        extra: [
-          { name: 'search' }, 
-          { name: 'genre', options: ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Anime", "Asian TV"] },
-          { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] },
-          { name: 'order_by', options: ['rating', 'downloads', 'latest'] }
-        ]
-      },
+      { type: 'series', id: 'm2s_series', name: 'All Series', extra: [{ name: 'search' }, { name: 'genre', options: ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Anime", "Asian TV"] }, { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] }, { name: 'order_by', options: ['rating', 'downloads', 'latest'] }] },
       { type: 'series', id: 'm2s_trending_series', name: 'Trending Series' },
       { type: 'series', id: 'm2s_aired_this_week', name: 'Aired This Week' },
-      
-      // --- NETWORKS ---
       { type: 'series', id: 'm2s_netflix', name: 'Netflix' },
       { type: 'series', id: 'm2s_prime', name: 'Prime Video' },
       { type: 'series', id: 'm2s_disney', name: 'Disney+' },
@@ -134,38 +111,20 @@ async function getCatalog(type, id, extraStr) {
     let basePath = '';
     const params = new URLSearchParams();
 
-    // 1. Map ID to Base Path
-    if (id === 'm2s_movies' || id === 'm2s_in_cinemas' || id === 'm2s_now_in_4k' || id === 'm2s_just_added') {
-      basePath = '/movies';
-    } else if (id === 'm2s_trending_movies') {
-      basePath = '/trending/movies';
-    } else if (id === 'm2s_new_releases') {
-      basePath = '/latest';
-    } else if (id === 'm2s_trending_series') {
-      basePath = '/trending/series';
-    } else if (id === 'm2s_series' || id === 'm2s_aired_this_week' || 
-               id.startsWith('m2s_netflix') || id.startsWith('m2s_prime') || id.startsWith('m2s_disney') || 
-               id.startsWith('m2s_apple') || id.startsWith('m2s_hbo') || id.startsWith('m2s_max') || 
-               id.startsWith('m2s_hulu') || id.startsWith('m2s_paramount') || id.startsWith('m2s_peacock') || 
-               id.startsWith('m2s_bbc')) {
-      basePath = '/series';
-    } else {
-      basePath = type === 'movie' ? '/movies' : '/series';
-    }
+    if (id === 'm2s_movies' || id === 'm2s_in_cinemas' || id === 'm2s_now_in_4k' || id === 'm2s_just_added') basePath = '/movies';
+    else if (id === 'm2s_trending_movies') basePath = '/trending/movies';
+    else if (id === 'm2s_new_releases') basePath = '/latest';
+    else if (id === 'm2s_trending_series') basePath = '/trending/series';
+    else if (id.startsWith('m2s_')) basePath = '/series';
+    else basePath = type === 'movie' ? '/movies' : '/series';
 
-    // 2. Inject Default Filters based on ID
     if (id === 'm2s_in_cinemas') params.set('show', 'theaters');
     if (id === 'm2s_now_in_4k') params.set('quality', '2160p');
     if (id === 'm2s_just_added' || id === 'm2s_aired_this_week') params.set('order_by', 'latest');
     
-    const networkMap = {
-      'm2s_netflix': 'Netflix', 'm2s_prime': 'Prime Video', 'm2s_disney': 'Disney+',
-      'm2s_apple': 'Apple TV', 'm2s_hbo': 'HBO', 'm2s_max': 'Max',
-      'm2s_hulu': 'Hulu', 'm2s_paramount': 'Paramount+', 'm2s_peacock': 'Peacock', 'm2s_bbc': 'BBC One'
-    };
+    const networkMap = { 'm2s_netflix': 'Netflix', 'm2s_prime': 'Prime Video', 'm2s_disney': 'Disney+', 'm2s_apple': 'Apple TV', 'm2s_hbo': 'HBO', 'm2s_max': 'Max', 'm2s_hulu': 'Hulu', 'm2s_paramount': 'Paramount+', 'm2s_peacock': 'Peacock', 'm2s_bbc': 'BBC One' };
     if (networkMap[id]) params.set('network', networkMap[id]);
 
-    // 3. Parse Stremio Filters (Search, Genres, Pagination)
     let page = 1;
     if (extraStr) {
       const filters = extraStr.split('&');
@@ -180,7 +139,6 @@ async function getCatalog(type, id, extraStr) {
         }
       }
     }
-    
     if (page > 1) params.set('page', page.toString());
 
     let urlStr = `https://made2seed.org${basePath}`;
@@ -196,7 +154,6 @@ async function getCatalog(type, id, extraStr) {
 function parseCatalogHtml(html, type) {
   const metas = [];
   const cards = html.split('<div class="card');
-  
   for (const card of cards) {
     const hrefMatch = card.match(/href="([^"]*(?:movies|series)\/[^"]+)"/);
     if (!hrefMatch) continue;
@@ -205,18 +162,14 @@ function parseCatalogHtml(html, type) {
     
     const posterMatch = card.match(/src="([^"]+image\.tmdb\.org[^"]+)"/);
     const poster = posterMatch ? posterMatch[1] : '';
-    
     const titleMatch = card.match(/<h3[^>]*>([^<]+)<\/h3>/);
     const title = titleMatch ? titleMatch[1].trim() : '';
-    
     const yearMatch = card.match(/<span>(\d{4})<\/span>/);
     const year = yearMatch ? parseInt(yearMatch[1]) : 0;
     
     if (href && title) {
       const idSlug = href.split('/').pop();
-      metas.push({
-        id: `m2s:${idSlug}`, type: type, name: title, poster: poster, year: year
-      });
+      metas.push({ id: `m2s:${idSlug}`, type: type, name: title, poster: poster, year: year });
     }
   }
   return metas;
@@ -261,17 +214,41 @@ async function getStreams(type, id) {
     const season = parts.length > 2 ? parseInt(parts[2]) : null;
     const episode = parts.length > 3 ? parseInt(parts[3]) : null;
     const url = `https://made2seed.org/${type === 'movie' ? 'movies' : 'series'}/${slug}`;
+    
     const html = await fetchHtml(url);
-    return { streams: parseStreamsHtml(html, type, season, episode) };
+    const streams = parseStreamsHtml(html, type, season, episode);
+    
+    // STREAM X-RAY: If no streams are found, return diagnostic info so you can see exactly why in the browser!
+    if (streams.length === 0) {
+      const magnetMatches = [...html.matchAll(/magnet:\?xt=urn:btih:([^"&'\\]+)/g)];
+      const foundHashes = magnetMatches.map(m => m[1]);
+      return { 
+        streams: [], 
+        debug: {
+          message: "Regex found 0 streams. Here is the diagnostic data:",
+          htmlLength: html.length,
+          containsMagnet: html.includes('magnet:'),
+          foundHashes: foundHashes.slice(0, 5),
+          requestedSeasonEpisode: season ? `S${season}E${episode}` : 'Movie'
+        }
+      };
+    }
+    
+    return { streams };
   } catch (err) {
-    return { streams: [] };
+    return { streams: [], debug: err.message };
   }
 }
 
 function parseStreamsHtml(html, type, season, episode) {
   const streams = [];
-  for (const m of html.matchAll(/"(magnet:\?xt=urn:btih:[A-Fa-f0-9]{40}[^"]*)"/g)) {
-    let magnetUri = m[1].replace(/&amp;/g, '&');
+  // BULLETPROOF REGEX: Catches magnets inside quotes, single quotes, or JavaScript functions
+  const magnetRegex = /(magnet:\?xt=urn:btih:[A-Fa-f0-9]{40}[^"'\s<>\\]*)/g;
+  
+  let match;
+  while ((match = magnetRegex.exec(html)) !== null) {
+    let magnetUri = match[1].replace(/&amp;/g, '&').replace(/\\u0026/g, '&');
+    
     const dnMatch = magnetUri.match(/dn=([^&]+)/);
     let dn = '';
     try { dn = dnMatch ? decodeURIComponent(dnMatch[1].replace(/\+/g, ' ')) : ''; } catch(e) { dn = dnMatch ? dnMatch[1] : ''; }
@@ -294,5 +271,16 @@ function parseStreamsHtml(html, type, season, episode) {
       streams.push({ infoHash, name: `Made2Seed\n${quality} ${size}`, title: dn || 'Made2Seed', sources: [magnetUri] });
     }
   }
-  return streams;
+  
+  // Remove duplicates
+  const uniqueStreams = [];
+  const seenHashes = new Set();
+  for (const s of streams) {
+    if (!seenHashes.has(s.infoHash)) {
+      seenHashes.add(s.infoHash);
+      uniqueStreams.push(s);
+    }
+  }
+  
+  return uniqueStreams;
 }
