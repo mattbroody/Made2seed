@@ -1,4 +1,5 @@
 // api/index.js
+// DEFINITIVE VERCEL BUILD v5.0.0
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -53,8 +54,8 @@ function landingPage(req, res, rawUrl) {
     <html><head><title>Made2Seed Stremio Addon</title>
     <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}</style>
     </head><body>
-      <h1>🎬 Made2Seed Addon (Stream X-Ray Edition)</h1>
-      <p>Catalog is working! Bulletproof stream extractor installed.</p>
+      <h1>🎬 Made2Seed Addon (Final Vercel Build v5.0)</h1>
+      <p>Full catalogs, networks, and bulletproof stream extractor active.</p>
       <a href="${stremioInstallUrl}" style="display:inline-block;padding:15px 40px;background:#4CAF50;color:white;text-decoration:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px;">Install in Stremio</a>
     </body></html>
   `);
@@ -63,9 +64,9 @@ function landingPage(req, res, rawUrl) {
 function getManifest() {
   return {
     id: 'community.made2seed.vercel',
-    version: '4.0.0',
+    version: '5.0.0', // Version bumped to force Stremio to clear its cache!
     name: 'Made2Seed',
-    description: 'Complete Made2Seed experience with full filters and bulletproof streams.',
+    description: 'Complete Made2Seed experience with full filters, networks, and bulletproof streams.',
     resources: ['catalog', 'meta', 'stream'],
     types: ['movie', 'series'],
     catalogs: [
@@ -218,22 +219,9 @@ async function getStreams(type, id) {
     const html = await fetchHtml(url);
     const streams = parseStreamsHtml(html, type, season, episode);
     
-    // STREAM X-RAY: If no streams are found, return diagnostic info so you can see exactly why in the browser!
     if (streams.length === 0) {
-      const magnetMatches = [...html.matchAll(/magnet:\?xt=urn:btih:([^"&'\\]+)/g)];
-      const foundHashes = magnetMatches.map(m => m[1]);
-      return { 
-        streams: [], 
-        debug: {
-          message: "Regex found 0 streams. Here is the diagnostic data:",
-          htmlLength: html.length,
-          containsMagnet: html.includes('magnet:'),
-          foundHashes: foundHashes.slice(0, 5),
-          requestedSeasonEpisode: season ? `S${season}E${episode}` : 'Movie'
-        }
-      };
+      return { streams: [], debug: "0 streams found. HTML length: " + html.length + ". Contains magnet: " + html.includes('magnet:') };
     }
-    
     return { streams };
   } catch (err) {
     return { streams: [], debug: err.message };
@@ -242,7 +230,6 @@ async function getStreams(type, id) {
 
 function parseStreamsHtml(html, type, season, episode) {
   const streams = [];
-  // BULLETPROOF REGEX: Catches magnets inside quotes, single quotes, or JavaScript functions
   const magnetRegex = /(magnet:\?xt=urn:btih:[A-Fa-f0-9]{40}[^"'\s<>\\]*)/g;
   
   let match;
@@ -272,7 +259,6 @@ function parseStreamsHtml(html, type, season, episode) {
     }
   }
   
-  // Remove duplicates
   const uniqueStreams = [];
   const seenHashes = new Set();
   for (const s of streams) {
