@@ -11,10 +11,7 @@ export default async function handler(req, res) {
   const path = rawUrl.split('?')[0];
 
   try {
-    // BULLETPROOF ROUTING: Using .includes() to prevent any strict matching failures
-    if (path.includes('manifest.json')) {
-      return res.json(getManifest());
-    }
+    if (path.includes('manifest.json')) return res.json(getManifest());
 
     if (path.includes('/catalog/')) {
       const parts = path.split('/catalog/')[1].split('/');
@@ -38,9 +35,7 @@ export default async function handler(req, res) {
       return res.json(await getStreams(type, id));
     }
 
-    // If it's ANY other URL (like the homepage, or an unknown Stremio request), show the Landing Page
     return landingPage(req, res, rawUrl);
-
   } catch (err) {
     return res.status(500).json({ error: err.message, url: rawUrl });
   }
@@ -55,17 +50,12 @@ function landingPage(req, res, rawUrl) {
   res.setHeader('Content-Type', 'text/html');
   res.status(200).send(`
     <!DOCTYPE html>
-    <html><head><title>Made2Seed Stremio Addon</title>
+    <html><head><title>Made2Seed Stremio Addon v3.0</title>
     <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}.url{background:#333;padding:15px;border-radius:8px;display:inline-block;margin-top:20px;text-align:left;}</style>
     </head><body>
-      <h1>🎬 Made2Seed Addon (Bulletproof Router)</h1>
-      <p>The addon is online and bypassing Cloudflare!</p>
+      <h1>🎬 Made2Seed Addon (v3.0.0 - Full Experience)</h1>
+      <p>All sections, networks, and filters are now active!</p>
       <a href="${stremioInstallUrl}" style="display:inline-block;padding:15px 40px;background:#4CAF50;color:white;text-decoration:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px;">Install in Stremio</a>
-      
-      <div class="url">
-        <strong>Detected URL:</strong> ${rawUrl}<br><br>
-        <strong>Manifest URL:</strong> ${manifestUrl}
-      </div>
     </body></html>
   `);
 }
@@ -73,25 +63,54 @@ function landingPage(req, res, rawUrl) {
 function getManifest() {
   return {
     id: 'community.made2seed.vercel',
-    version: '2.0.3',
+    version: '3.0.0',
     name: 'Made2Seed',
-    description: 'Vercel add-on for Made2Seed with bulletproof routing.',
+    description: 'Complete Made2Seed experience with all sections, networks, and full filters.',
     resources: ['catalog', 'meta', 'stream'],
     types: ['movie', 'series'],
     catalogs: [
-        { type: 'movie', id: 'm2s_movies', name: 'Made2Seed Movies', extra: [
-            { name: 'search' }, 
-            { name: 'genre', options: ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Bollywood"] },
-            { name: 'order_by', options: ['rating', 'downloads', 'latest'] }, 
-            { name: 'quality', options: ["2160p", "1080p", "720p", "480p"] }
-        ]},
-        { type: 'series', id: 'm2s_series', name: 'Made2Seed Series', extra: [
-            { name: 'search' }, 
-            { name: 'network', options: ["Netflix", "Prime Video", "Disney+", "Apple TV", "HBO", "Max", "Hulu", "Peacock"] },
-            { name: 'order_by', options: ['rating', 'downloads', 'latest'] }
-        ]},
-        { type: 'movie', id: 'm2s_trending_movies', name: 'Trending Movies' },
-        { type: 'series', id: 'm2s_trending_series', name: 'Trending Series' }
+      // --- MOVIE CATALOGS ---
+      { 
+        type: 'movie', id: 'm2s_movies', name: 'All Movies', 
+        extra: [
+          { name: 'search' }, 
+          { name: 'genre', options: ["Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Bollywood", "Anime"] },
+          { name: 'country', options: ["United States", "United Kingdom", "Canada", "France", "Germany", "Japan", "South Korea", "India", "Spain", "Italy", "Australia", "Brazil", "Mexico", "China", "Turkey", "Poland"] },
+          { name: 'language', options: ["en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "hi", "ta", "te", "zh", "ar", "tr", "pl"] },
+          { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] },
+          { name: 'order_by', options: ['rating', 'downloads', 'latest'] }
+        ]
+      },
+      { type: 'movie', id: 'm2s_trending_movies', name: 'Trending Movies' },
+      { type: 'movie', id: 'm2s_new_releases', name: 'New Releases' },
+      { type: 'movie', id: 'm2s_in_cinemas', name: 'In Cinemas' },
+      { type: 'movie', id: 'm2s_now_in_4k', name: 'Now in 4K' },
+      { type: 'movie', id: 'm2s_just_added', name: 'Just Added' },
+
+      // --- SERIES CATALOGS ---
+      { 
+        type: 'series', id: 'm2s_series', name: 'All Series', 
+        extra: [
+          { name: 'search' }, 
+          { name: 'genre', options: ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "Anime", "Asian TV"] },
+          { name: 'quality', options: ["2160p", "1080p", "720p", "480p", "3D"] },
+          { name: 'order_by', options: ['rating', 'downloads', 'latest'] }
+        ]
+      },
+      { type: 'series', id: 'm2s_trending_series', name: 'Trending Series' },
+      { type: 'series', id: 'm2s_aired_this_week', name: 'Aired This Week' },
+      
+      // --- NETWORKS ---
+      { type: 'series', id: 'm2s_netflix', name: 'Netflix' },
+      { type: 'series', id: 'm2s_prime', name: 'Prime Video' },
+      { type: 'series', id: 'm2s_disney', name: 'Disney+' },
+      { type: 'series', id: 'm2s_apple', name: 'Apple TV+' },
+      { type: 'series', id: 'm2s_hbo', name: 'HBO' },
+      { type: 'series', id: 'm2s_max', name: 'Max' },
+      { type: 'series', id: 'm2s_hulu', name: 'Hulu' },
+      { type: 'series', id: 'm2s_paramount', name: 'Paramount+' },
+      { type: 'series', id: 'm2s_peacock', name: 'Peacock' },
+      { type: 'series', id: 'm2s_bbc', name: 'BBC One' }
     ],
     idPrefixes: ['m2s:'],
     behaviorHints: { adult: true, configurable: false, configurationRequired: false }
@@ -112,15 +131,44 @@ async function fetchHtml(urlStr) {
 
 async function getCatalog(type, id, extraStr) {
   try {
-    let basePath = id === 'm2s_movies' ? '/movies' : 
-                   id === 'm2s_series' ? '/series' :
-                   id === 'm2s_trending_movies' ? '/trending/movies' : 
-                   id === 'm2s_trending_series' ? '/trending/series' : '/movies';
-    
+    let basePath = '';
     const params = new URLSearchParams();
+
+    // 1. Map ID to Base Path
+    if (id === 'm2s_movies' || id === 'm2s_in_cinemas' || id === 'm2s_now_in_4k' || id === 'm2s_just_added') {
+      basePath = '/movies';
+    } else if (id === 'm2s_trending_movies') {
+      basePath = '/trending/movies';
+    } else if (id === 'm2s_new_releases') {
+      basePath = '/latest';
+    } else if (id === 'm2s_trending_series') {
+      basePath = '/trending/series';
+    } else if (id === 'm2s_series' || id === 'm2s_aired_this_week' || 
+               id.startsWith('m2s_netflix') || id.startsWith('m2s_prime') || id.startsWith('m2s_disney') || 
+               id.startsWith('m2s_apple') || id.startsWith('m2s_hbo') || id.startsWith('m2s_max') || 
+               id.startsWith('m2s_hulu') || id.startsWith('m2s_paramount') || id.startsWith('m2s_peacock') || 
+               id.startsWith('m2s_bbc')) {
+      basePath = '/series';
+    } else {
+      basePath = type === 'movie' ? '/movies' : '/series';
+    }
+
+    // 2. Inject Default Filters based on ID
+    if (id === 'm2s_in_cinemas') params.set('show', 'theaters');
+    if (id === 'm2s_now_in_4k') params.set('quality', '2160p');
+    if (id === 'm2s_just_added' || id === 'm2s_aired_this_week') params.set('order_by', 'latest');
+    
+    const networkMap = {
+      'm2s_netflix': 'Netflix', 'm2s_prime': 'Prime Video', 'm2s_disney': 'Disney+',
+      'm2s_apple': 'Apple TV', 'm2s_hbo': 'HBO', 'm2s_max': 'Max',
+      'm2s_hulu': 'Hulu', 'm2s_paramount': 'Paramount+', 'm2s_peacock': 'Peacock', 'm2s_bbc': 'BBC One'
+    };
+    if (networkMap[id]) params.set('network', networkMap[id]);
+
+    // 3. Parse Stremio Filters (Search, Genres, Pagination)
+    let page = 1;
     if (extraStr) {
       const filters = extraStr.split('&');
-      let page = 1;
       for (const f of filters) {
         const eqIdx = f.indexOf('=');
         if (eqIdx > -1) {
@@ -131,9 +179,10 @@ async function getCatalog(type, id, extraStr) {
           else { params.set(key, val); }
         }
       }
-      if (page > 1) params.set('page', page.toString());
     }
     
+    if (page > 1) params.set('page', page.toString());
+
     let urlStr = `https://made2seed.org${basePath}`;
     if (params.toString()) urlStr += `?${params.toString()}`;
     
