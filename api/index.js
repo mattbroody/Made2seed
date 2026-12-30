@@ -7,43 +7,48 @@ export default async function handler(req, res) {
 
   if (req.method === 'OPTIONS') return res.status(204).end();
 
-  let path = req.url.split('?')[0];
-  if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+  const rawUrl = req.url || '/';
+  const path = rawUrl.split('?')[0];
 
   try {
-    if (path === '/' || path === '') return landingPage(req, res);
-    if (path === '/manifest.json') return res.json(getManifest());
+    // BULLETPROOF ROUTING: Using .includes() to prevent any strict matching failures
+    if (path.includes('manifest.json')) {
+      return res.json(getManifest());
+    }
 
-    if (path.startsWith('/catalog/')) {
-      const parts = path.replace(/^\/catalog\//, '').split('/');
+    if (path.includes('/catalog/')) {
+      const parts = path.split('/catalog/')[1].split('/');
       const type = parts[0];
       let id = parts[1].replace('.json', '');
       let extraStr = parts.length > 2 ? parts.slice(2).join('/').replace('.json', '') : null;
       return res.json(await getCatalog(type, id, extraStr));
     }
 
-    if (path.startsWith('/meta/')) {
-      const parts = path.replace(/^\/meta\//, '').split('/');
+    if (path.includes('/meta/')) {
+      const parts = path.split('/meta/')[1].split('/');
       const type = parts[0];
       let id = parts[1].replace('.json', '');
       return res.json(await getMeta(type, id));
     }
 
-    if (path.startsWith('/stream/')) {
-      const parts = path.replace(/^\/stream\//, '').split('/');
+    if (path.includes('/stream/')) {
+      const parts = path.split('/stream/')[1].split('/');
       const type = parts[0];
       let id = parts[1].replace('.json', '');
       return res.json(await getStreams(type, id));
     }
 
-    return res.status(404).json({ error: 'Route not found' });
+    // If it's ANY other URL (like the homepage, or an unknown Stremio request), show the Landing Page
+    return landingPage(req, res, rawUrl);
+
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message, url: rawUrl });
   }
 }
 
-function landingPage(req, res) {
-  const origin = `https://${req.headers.host}`;
+function landingPage(req, res, rawUrl) {
+  const host = req.headers.host || 'your-app.vercel.app';
+  const origin = `https://${host}`;
   const manifestUrl = `${origin}/manifest.json`;
   const stremioInstallUrl = `stremio://${manifestUrl.replace('https://', '')}`;
   
@@ -51,11 +56,16 @@ function landingPage(req, res) {
   res.status(200).send(`
     <!DOCTYPE html>
     <html><head><title>Made2Seed Stremio Addon</title>
-    <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}</style>
+    <style>body{font-family:sans-serif;background:#121212;color:#fff;text-align:center;padding:50px;}h1{color:#4CAF50;}.url{background:#333;padding:15px;border-radius:8px;display:inline-block;margin-top:20px;text-align:left;}</style>
     </head><body>
-      <h1>🎬 Made2Seed Addon (v2.0.2 - Bulletproof Parser)</h1>
-      <p>Vercel successfully connected to Made2Seed! The parser is now bulletproof.</p>
+      <h1>🎬 Made2Seed Addon (Bulletproof Router)</h1>
+      <p>The addon is online and bypassing Cloudflare!</p>
       <a href="${stremioInstallUrl}" style="display:inline-block;padding:15px 40px;background:#4CAF50;color:white;text-decoration:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px;">Install in Stremio</a>
+      
+      <div class="url">
+        <strong>Detected URL:</strong> ${rawUrl}<br><br>
+        <strong>Manifest URL:</strong> ${manifestUrl}
+      </div>
     </body></html>
   `);
 }
@@ -63,9 +73,9 @@ function landingPage(req, res) {
 function getManifest() {
   return {
     id: 'community.made2seed.vercel',
-    version: '2.0.2',
+    version: '2.0.3',
     name: 'Made2Seed',
-    description: 'Vercel add-on for Made2Seed with full filters and bulletproof parsing.',
+    description: 'Vercel add-on for Made2Seed with bulletproof routing.',
     resources: ['catalog', 'meta', 'stream'],
     types: ['movie', 'series'],
     catalogs: [
@@ -134,7 +144,6 @@ async function getCatalog(type, id, extraStr) {
   }
 }
 
-// BULLETPROOF PARSER: Splits HTML into cards and extracts data safely
 function parseCatalogHtml(html, type) {
   const metas = [];
   const cards = html.split('<div class="card');
